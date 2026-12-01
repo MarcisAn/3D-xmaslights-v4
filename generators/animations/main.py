@@ -9,6 +9,7 @@ import os
 import sys
 from AnimationBuilder import AnimationBuilder
 import requests
+import gzip
 
 # --- CORS ---
 from fastapi.middleware.cors import CORSMiddleware
@@ -58,7 +59,7 @@ def nextlight():
         new_count = _counter
 
     color_bytes = []
-    for led in range(400):
+    for led in range(600):
         if led == new_count:
             color_bytes.append(255)
             color_bytes.append(255)
@@ -70,10 +71,11 @@ def nextlight():
             color_bytes.append(0)
 
     print(len(color_bytes))
+    color_bytes = gzip.compress(bytearray(color_bytes))
     req = requests.post(
         "https://ledserver.marcisandersons.lv/animationIsGenerated",
         # "http://localhost:3000/animationIsGenerated",
-        data=bytearray(color_bytes),
+        data=color_bytes,
     )
     print(req.status_code)
 
@@ -124,7 +126,7 @@ def get_count():
 
 if __name__ == "__main__":
     color_bytes = []
-    for led in range(400):
+    for led in range(600):
         if led == 0:
             color_bytes.append(255)
             color_bytes.append(255)
@@ -136,10 +138,11 @@ if __name__ == "__main__":
             color_bytes.append(0)
 
     print(len(color_bytes))
+    color_bytes = gzip.compress(bytearray(color_bytes))
     req = requests.post(
         "https://ledserver.marcisandersons.lv/animationIsGenerated",
         # "http://localhost:3000/animationIsGenerated",
-        data=bytearray(color_bytes),
+        data=color_bytes,
     )
     print(req.status_code)
     # Development server; in production use uvicorn/gunicorn as you prefer.

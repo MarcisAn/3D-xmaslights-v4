@@ -6,7 +6,7 @@ head_position = 1
 apple_position = 0
 snake_length = 1
 
-LED_COUNT = 400
+LED_COUNT = 600
 
 while True:
     apple_position = random.randrange(0,LED_COUNT)
