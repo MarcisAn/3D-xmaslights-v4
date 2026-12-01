@@ -47,12 +47,12 @@ class AnimationBuilder:
 
         print("Animācijas lielums baitos:", len(color_bytes))
         req = requests.post(
-            "https://ledserver.andersons-m.lv/animationIsGenerated",
+            "https://ledserver.marcisandersons.lv/animationIsGenerated",
             # "http://localhost:3000/animationIsGenerated",
             data=color_bytes,
         )
         requests.post(
-            "https://ledserver.andersons-m.lv/setAnimationSpeed",
+            "https://ledserver.marcisandersons.lv/setAnimationSpeed",
             # "http://localhost:3000/setAnimationSpeed",
             json={"interval": self.interval},
         )

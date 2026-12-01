@@ -71,7 +71,7 @@ def nextlight():
 
     print(len(color_bytes))
     req = requests.post(
-        "https://ledserver.andersons-m.lv/animationIsGenerated",
+        "https://ledserver.marcisandersons.lv/animationIsGenerated",
         # "http://localhost:3000/animationIsGenerated",
         data=bytearray(color_bytes),
     )
@@ -137,7 +137,7 @@ if __name__ == "__main__":
 
     print(len(color_bytes))
     req = requests.post(
-        "https://ledserver.andersons-m.lv/animationIsGenerated",
+        "https://ledserver.marcisandersons.lv/animationIsGenerated",
         # "http://localhost:3000/animationIsGenerated",
         data=bytearray(color_bytes),
     )

@@ -33,7 +33,7 @@ export function AnimationList({
       redirect: "follow",
     };
 
-    fetch("https://ledserver.andersons-m.lv/pickAnim", requestOptions)
+    fetch("https://ledserver.marcisandersons.lv/pickAnim", requestOptions)
       .then((response) => response.text())
       .then((result) => console.log(result))
       .catch((error) => console.error(error));

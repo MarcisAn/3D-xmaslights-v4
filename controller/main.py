@@ -56,7 +56,7 @@ elif hasattr(strip, "_channel") and hasattr(strip._channel, "leds"):
 # ============================================================
 # SERVER SETUP
 # ============================================================
-SERVER_URL = "wss://ledserver.andersons-m.lv"
+SERVER_URL = "wss://ledserver.marcisandersons.lv"
 
 sio = socketio.Client(
     reconnection=True, reconnection_attempts=1000, reconnection_delay=0.03
