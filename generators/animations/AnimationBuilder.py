@@ -14,7 +14,7 @@ class AnimationBuilder:
     cords = []
 
     def __init__(self, frame_interval_ms) -> None:
-        for _ in range(600):
+        for _ in range(400):
             self.light_state.append((0,0,0))
         with open("../../data/cords.csv", newline="") as csvfile:
             reader = csv.DictReader(csvfile)

@@ -147,3 +147,6 @@ if __name__ == "__main__":
     print(req.status_code)
     # Development server; in production use uvicorn/gunicorn as you prefer.
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
+
+

@@ -30,5 +30,53 @@
   {
     "name": "vert_stripes",
     "full_name": "Strīpas"
+  },
+  {
+    "name": "aurora",
+    "full_name": "Aurora"
+  },
+  {
+    "name": "bouncing_balls",
+    "full_name": "Lēkājošās bumbas"
+  },
+  {
+    "name": "comets",
+    "full_name": "Komētas"
+  },
+  {
+    "name": "fireworks",
+    "full_name": "Salūts"
+  },
+  {
+    "name": "heartbeat",
+    "full_name": "Sirdspuksts"
+  },
+  {
+    "name": "lightning_storm",
+    "full_name": "Vētra"
+  },
+  {
+    "name": "matrix_rain",
+    "full_name": "Matriksa lietus"
+  },
+  {
+    "name": "radar",
+    "full_name": "Radars"
+  },
+  {
+    "name": "rainbox_plane",
+    "full_name": "Varavīksnes plakne"
+  },
+  {
+    "name": "ripples",
+    "full_name": "Viļņi"
+  },
+  {
+    "name": "snake_3d",
+    "full_name": "3D čūskiņa"
+  },
+  {
+    "name": "snowfall",
+    "full_name": "Sniegs"
   }
 ]
