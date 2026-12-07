@@ -1,7 +1,7 @@
 import time
 import os
 import socketio
-# from rpi_ws281x import PixelStrip, ws, Color
+from rpi_ws281x import PixelStrip, ws, Color
 import gzip
 import subprocess
 import sys

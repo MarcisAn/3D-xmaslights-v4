@@ -7,65 +7,101 @@ builder = AnimationBuilder(INTERVAL_MS)
 
 NUM_LEDS = len(builder.cords)
 TOTAL_FRAMES = 700
-BOLT_RADIUS = 13
-STRIKE_MIN_GAP = 40
+STRIKE_MIN_GAP = 45
 STRIKE_MAX_GAP = 110
 
-MIN_Z = min(c[2] for c in builder.cords)
-MAX_Z = max(c[2] for c in builder.cords)
+REACH = 32             # max distance between two LEDs in the bolt's path
+JAGGEDNESS = 30        # higher = more zig-zag, lower = straighter bolt
+GLOW_RADIUS = 14       # LEDs this close to the bolt glow blue-white
+LEADER_FRAMES = 4      # the bolt "draws" itself from top to bottom this fast
+BOLT_FRAMES = 32       # total life of one strike
+
+cords = builder.cords
+MIN_Z = min(c[2] for c in cords)
+MAX_Z = max(c[2] for c in cords)
 Z_RANGE = MAX_Z - MIN_Z
-MAX_XY = max(max(abs(c[0]), abs(c[1])) for c in builder.cords)
+
+TOP_LEDS = [i for i, c in enumerate(cords) if (c[2] - MIN_Z) / Z_RANGE > 0.8]
+
+
+def walk_down(start, max_steps=None):
+    """Hop from LED to LED, always heading down, with random sideways wobble."""
+    path = [start]
+    cur = start
+    while max_steps is None or len(path) < max_steps:
+        nxt = None
+        reach = REACH
+        for _ in range(4):  # widen the search if we get stuck
+            best, best_score = None, None
+            cz = cords[cur][2]
+            for j in range(NUM_LEDS):
+                if cords[j][2] >= cz - 2:
+                    continue
+                if math.dist(cords[cur], cords[j]) > reach:
+                    continue
+                score = cords[j][2] + random.uniform(0, JAGGEDNESS)
+                if best is None or score < best_score:
+                    best, best_score = j, score
+            if best is not None:
+                nxt = best
+                break
+            reach *= 1.5
+        if nxt is None:
+            break
+        path.append(nxt)
+        cur = nxt
+    return path
 
 
 def make_bolt():
-    """Jagged path from above the tree to the ground, with an optional branch."""
-    def path(x, y, z_start, z_end, jitter):
-        pts = []
-        z = z_start
-        while z > z_end:
-            pts.append((x, y, z))
-            x += random.uniform(-jitter, jitter)
-            y += random.uniform(-jitter, jitter)
-            z -= random.uniform(6, 12)
-        return pts
+    """
+    Returns {led_index: (intensity, order)} where order (0..1) is how far down
+    the bolt that LED is, so the bolt can be revealed top-to-bottom.
+    """
+    main = walk_down(random.choice(TOP_LEDS))
+    nodes = {}  # led -> (strength, order)
+    for n, led in enumerate(main):
+        nodes[led] = (1.0, n / max(1, len(main) - 1))
 
-    x = random.uniform(-MAX_XY * 0.5, MAX_XY * 0.5)
-    y = random.uniform(-MAX_XY * 0.5, MAX_XY * 0.5)
-    main = path(x, y, MAX_Z + 10, MIN_Z - 5, 12)
-    pts = list(main)
+    # Side branches forking off the main bolt
+    if len(main) >= 6:
+        for _ in range(random.randint(1, 2)):
+            at = random.randint(2, len(main) - 3)
+            branch = walk_down(main[at], max_steps=random.randint(4, 8))
+            for n, led in enumerate(branch[1:], 1):
+                if led not in nodes:
+                    order = min(1.0, (at + n) / max(1, len(main) - 1))
+                    nodes[led] = (0.65, order)
 
-    # Fork off the main bolt partway down
-    bx, by, bz = random.choice(main[len(main) // 4: 3 * len(main) // 4])
-    pts += path(bx, by, bz, bz - random.uniform(40, 80), 16)
-
-    # Which LEDs are touched by the bolt, and how strongly
+    # Every LED near the bolt glows, brightest on the path itself
     lit = {}
     for i in range(NUM_LEDS):
-        x, y, z = builder.cords[i]
-        best = 0.0
-        for px, py, pz in pts:
-            d2 = (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2
-            if d2 < BOLT_RADIUS ** 2:
-                best = max(best, 1 - math.sqrt(d2) / BOLT_RADIUS)
-        if best > 0:
+        best = None
+        for led, (s, order) in nodes.items():
+            d = math.dist(cords[i], cords[led])
+            if d < GLOW_RADIUS:
+                k = (1 - d / GLOW_RADIUS) * s
+                if best is None or k > best[0]:
+                    best = (k, order)
+        if best:
             lit[i] = best
     return lit
 
 
 def bolt_brightness(age):
-    """Flicker: strong flash, brief dip, second flash, then slow decay."""
-    if age < 3:
+    """Leader stroke, brief dip, big return stroke, then a slow fade."""
+    if age < LEADER_FRAMES:
+        return 0.8
+    if age < LEADER_FRAMES + 2:
+        return 0.25
+    if age < LEADER_FRAMES + 6:
         return 1.0
-    if age < 5:
-        return 0.15
-    if age < 8:
-        return 0.9
-    return max(0.0, 0.5 * (1 - (age - 8) / 18))
+    return max(0.0, 0.6 * (1 - (age - LEADER_FRAMES - 6) / (BOLT_FRAMES - LEADER_FRAMES - 6)))
 
 
 bolt = {}
 bolt_age = 999
-next_strike = 20
+next_strike = 15
 
 for frame in range(TOTAL_FRAMES):
     if frame >= next_strike:
@@ -73,26 +109,31 @@ for frame in range(TOTAL_FRAMES):
         bolt_age = 0
         next_strike = frame + random.randint(STRIKE_MIN_GAP, STRIKE_MAX_GAP)
 
-    flash = bolt_brightness(bolt_age) if bolt_age < 26 else 0.0
-    sky_flash = flash * 0.18  # whole tree briefly brightens with the strike
+    active = bolt_age < BOLT_FRAMES
+    flash = bolt_brightness(bolt_age) if active else 0.0
+    reveal = min(1.0, (bolt_age + 1) / LEADER_FRAMES)
+
+    # A brief, subtle flash across the whole tree during the return stroke
+    sky = 0.07 * flash if active and LEADER_FRAMES <= bolt_age < LEADER_FRAMES + 8 else 0.0
 
     for i in range(NUM_LEDS):
-        x, y, z = builder.cords[i]
+        x, y, z = cords[i]
         zn = (z - MIN_Z) / Z_RANGE
 
-        # Roiling storm cloud: deep purple, strongest near the top
-        cloud = 0.5 + 0.5 * math.sin(frame * 0.05 + x * 0.05 + y * 0.04)
-        cloud *= zn ** 2
-        r = 25 * cloud + 255 * sky_flash * 0.7
-        g = 5 * cloud + 255 * sky_flash * 0.7
-        b = 60 * cloud + 255 * sky_flash
+        # Dim storm cloud, strongest near the top
+        cloud = (0.5 + 0.5 * math.sin(frame * 0.05 + x * 0.05 + y * 0.04)) * zn ** 2
+        r = 18 * cloud + 255 * sky * 0.6
+        g = 4 * cloud + 255 * sky * 0.6
+        b = 45 * cloud + 255 * sky
 
-        # The bolt itself: white core tinted blue
-        k = bolt.get(i, 0.0) * flash
-        if k > 0:
-            r += 255 * k
-            g += 255 * k
-            b += 255 * k
+        if active and i in bolt:
+            k, order = bolt[i]
+            if order <= reveal:
+                bright = min(1.0, k * 1.5) * flash
+                # Core is pure white, the surrounding glow is blue-tinted
+                r += (110 + 145 * k) * bright
+                g += (130 + 125 * k) * bright
+                b += 255 * bright
 
         builder.light(i, r, g, b)
 
