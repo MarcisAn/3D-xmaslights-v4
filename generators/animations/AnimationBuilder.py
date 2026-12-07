@@ -14,7 +14,7 @@ class AnimationBuilder:
     cords = []
 
     def __init__(self, frame_interval_ms) -> None:
-        for _ in range(400):
+        for _ in range(600):
             self.light_state.append((0,0,0))
         with open("../../data/cords.csv", newline="") as csvfile:
             reader = csv.DictReader(csvfile)
@@ -47,13 +47,13 @@ class AnimationBuilder:
 
         print("Animācijas lielums baitos:", len(color_bytes))
         req = requests.post(
-            "https://ledserver.marcisandersons.lv/animationIsGenerated",
-            # "http://localhost:3000/animationIsGenerated",
+            # "https://ledserver.marcisandersons.lv/animationIsGenerated",
+            "http://localhost:3000/animationIsGenerated",
             data=color_bytes,
         )
         requests.post(
-            "https://ledserver.marcisandersons.lv/setAnimationSpeed",
-            # "http://localhost:3000/setAnimationSpeed",
+            # "https://ledserver.marcisandersons.lv/setAnimationSpeed",
+            "http://localhost:3000/setAnimationSpeed",
             json={"interval": self.interval},
         )
         print("HTTP Status code:", req.status_code)

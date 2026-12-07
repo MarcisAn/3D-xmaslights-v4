@@ -1,8 +1,14 @@
 import time
 import os
 import socketio
-from rpi_ws281x import PixelStrip, ws, Color
+# from rpi_ws281x import PixelStrip, ws, Color
 import gzip
+import subprocess
+import sys
+
+subprocess.Popen(["node","../server/index.js"])
+subprocess.Popen([sys.executable, "offline_runner.py"])
+
 
 
 try:
@@ -56,7 +62,7 @@ elif hasattr(strip, "_channel") and hasattr(strip._channel, "leds"):
 # ============================================================
 # SERVER SETUP
 # ============================================================
-SERVER_URL = "wss://ledserver.marcisandersons.lv"
+SERVER_URL = "wss://localhost:3000"
 
 sio = socketio.Client(
     reconnection=True, reconnection_attempts=1000, reconnection_delay=0.03
